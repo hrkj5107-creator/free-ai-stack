@@ -36,6 +36,16 @@ export default {
       const text = data?.choices?.[0]?.message?.content;
       if (r.ok && text) return json(200, { provider: 'groq', text });
     }
+    if (env.AI) {
+      try {
+        const out = await env.AI.run(env.WORKERS_AI_MODEL || '@cf/meta/llama-3.1-8b-instruct-fp8-fast', {
+          messages: [{ role: 'user', content: String(prompt).slice(0, 8000) }],
+          max_tokens: 800
+        });
+        const text = out?.response || out?.result?.response || '';
+        if (text) return json(200, { provider: 'workers-ai', text });
+      } catch { /* free daily Neurons exhausted or model unavailable */ }
+    }
     return json(503, { error: 'no free provider available (missing key or quota exhausted)' });
   }
 };

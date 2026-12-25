@@ -8,7 +8,7 @@
 | 层 | 平台 | 免费额度（2026-12 核对） | 用途 | 注意 |
 |---|---|---|---|---|
 | AI API 主力 | Google AI Studio / Gemini API Free | 无卡；Flash-Lite 约 500 次/天量级（以账号 Rate Limit 页为准） | 聊天、翻译、客服原型 | 免费层内容可能被用于改进产品，别喂客户隐私/商业机密 |
-| AI API 备用 | Groq Free | 无卡；主力模型约 10 RPM、100 次/天、20万 tokens/天（2026-12-22 口径） | Gemini 超额时兜底、Whisper 转写 | 限额按组织算，多开 key 不增加额度 |
+| AI API 备用 | Groq Free（可选）/ Cloudflare Workers AI | Groq 无卡、约 100 次/天；Workers AI 免费每日 Neurons 额度随 Workers Free | Gemini 超额时兜底 | Groq 注册可能被地区/IP 风控拦截（2026-12-25 实测 signup_blocked），被拦就跳过，用 Workers AI 兜底，到越南后可再试一次 |
 | GPU 训练/推理 | Kaggle Notebooks | 约 30 GPU 小时/周、双 T4 16GB、单次最长 12 小时；需手机验证、无卡 | 微调、批量推理、跑开源模型 | 不是常驻服务器；每轮存 checkpoint |
 | GPU 临时 | Google Colab Free | 无卡；T4 不保证、限额不公开、最长约 12 小时 | 快速实验 | 闲置会断，别跑无人值守长任务 |
 | GPU 演示 | Hugging Face ZeroGPU | 免费账号约 5 分钟/天 | Gradio 模型 Demo | 只适合演示，不适合训练/生产 |
