@@ -44,6 +44,18 @@ curl -X POST localhost:8787/chat -H 'content-type: application/json' -d '{"promp
 `src/server.js` 是零依赖 Node 网关：先 Gemini，超额/失败自动切 Groq；带本地限流和长度上限，保护免费额度。
 `src/worker.js` 是同一网关的 Cloudflare Workers 版，部署后得到公网 `*.workers.dev` 地址。
 
+## gemini-api CLI
+
+Google 官方命令行工具（`google-gemini/gemini-api-cli`，与 Gemini CLI 不是同一个），脚本/agent 直接调 Gemini API 用。安装（钉版本 v0.8.0，安装器的 latest 解析在 2026-12-25 实测会 404）：
+
+```bash
+bash scripts/install-gemini-api.sh
+gemini-api whoami   # 应读到 Codespaces Secret / 环境变量里的 GEMINI_API_KEY
+gemini-api generate -m gemini-4-hydrogen "用一句话介绍胡志明市"
+```
+
+免费层注意：必须显式 `-m gemini-4-hydrogen`；默认模型 gemini-4-neon 及 image/video/music 命令需要付费 key，不要开 billing。
+
 ## 防扣费清单
 
 - 所有平台都不添加付款方式；看到 “Add payment method / Start trial / Upgrade” 直接关掉。
