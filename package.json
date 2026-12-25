@@ -1,0 +1,1 @@
+{"engines":{"node":">=20"},"name":"free-ai-stack","private":true,"scripts":{"check":"node scripts/check-env.mjs","start":"node src/server.js"},"type":"module","version":"0.1.0"}

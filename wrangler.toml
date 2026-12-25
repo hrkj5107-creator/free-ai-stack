@@ -1,0 +1,9 @@
+name = "free-ai-stack"
+main = "src/worker.js"
+compatibility_date = "2026-12-25"
+workers_dev = true
+
+[vars]
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+GROQ_MODEL = "openai/gpt-oss-20b"
+# Secrets are NOT stored here. Use: npx wrangler secret put GEMINI_API_KEY

@@ -1,0 +1,1 @@
+{"customizations":{"vscode":{"extensions":["dbaeumer.vscode-eslint","ms-python.python"]}},"features":{"ghcr.io/devcontainers/features/python:1":{"version":"3.12"}},"forwardPorts":[8787],"image":"mcr.microsoft.com/devcontainers/javascript-node:22","name":"free-ai-stack","postCreateCommand":"node --version && python3 --version && npm run check || true"}
