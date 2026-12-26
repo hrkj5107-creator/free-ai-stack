@@ -39,6 +39,26 @@ async function callGemini(prompt) {
   return data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
 }
 
+// MegaSeek free tier: 100M tokens/day on deepseek-v4.1-flash, resets 00:00 UTC,
+// 10 RPM / 3 concurrent, slow (~38 tok/s observed). Third-party service, not
+// DeepSeek official: do not send sensitive data. No daily claim needed.
+async function callMegaSeek(prompt) {
+  const key = process.env.MEGASEEK_API_KEY;
+  if (!key) throw new Error('MEGASEEK_API_KEY not set');
+  const r = await fetch('https://api.megaseek.dev/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
+    body: JSON.stringify({
+      model: process.env.MEGASEEK_MODEL || 'deepseek-v4.1-flash',
+      messages: [{ role: 'user', content: prompt }],
+      max_tokens: 800
+    })
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`MegaSeek ${r.status}: ${data?.error?.message || 'request failed'}`);
+  return data?.choices?.[0]?.message?.content || '';
+}
+
 async function callGroq(prompt) {
   const key = process.env.GROQ_API_KEY;
   if (!key) throw new Error('GROQ_API_KEY not set');
@@ -63,6 +83,7 @@ const server = http.createServer(async (req, res) => {
       ok: true,
       providers: {
         gemini: Boolean(process.env.GEMINI_API_KEY),
+        megaseek: Boolean(process.env.MEGASEEK_API_KEY),
         groq: Boolean(process.env.GROQ_API_KEY),
         supabase: Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY)
       }
@@ -81,7 +102,7 @@ const server = http.createServer(async (req, res) => {
   if (!prompt) return send(res, 400, { error: 'prompt required' });
 
   const errors = [];
-  for (const [name, fn] of [['gemini', callGemini], ['groq', callGroq]]) {
+  for (const [name, fn] of [['gemini', callGemini], ['megaseek', callMegaSeek], ['groq', callGroq]]) {
     try {
       const text = await fn(prompt);
       if (text) return send(res, 200, { provider: name, text });

@@ -1,5 +1,6 @@
 // Cloudflare Workers version (Free plan). Set secrets with:
 //   npx wrangler secret put GEMINI_API_KEY
+//   npx wrangler secret put MEGASEEK_API_KEY
 //   npx wrangler secret put GROQ_API_KEY
 // Keep CPU work tiny: free plan allows ~10ms CPU/request; waiting on fetch() does not count.
 export default {
@@ -9,7 +10,7 @@ export default {
       status, headers: { 'content-type': 'application/json; charset=utf-8' }
     });
     if (req.method === 'GET' && url.pathname === '/health') {
-      return json(200, { ok: true, providers: { gemini: Boolean(env.GEMINI_API_KEY), groq: Boolean(env.GROQ_API_KEY) } });
+      return json(200, { ok: true, providers: { gemini: Boolean(env.GEMINI_API_KEY), megaseek: Boolean(env.MEGASEEK_API_KEY), groq: Boolean(env.GROQ_API_KEY) } });
     }
     if (req.method !== 'POST' || url.pathname !== '/chat') return json(404, { error: 'not found' });
     const { prompt } = await req.json().catch(() => ({}));
@@ -25,6 +26,18 @@ export default {
       const data = await r.json().catch(() => ({}));
       const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('');
       if (r.ok && text) return json(200, { provider: 'gemini', text });
+    }
+    // MegaSeek free tier: 100M tokens/day, resets 00:00 UTC, 10 RPM, slow.
+    // Third-party service, not DeepSeek official: no sensitive data.
+    if (env.MEGASEEK_API_KEY) {
+      const r = await fetch('https://api.megaseek.dev/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${env.MEGASEEK_API_KEY}` },
+        body: JSON.stringify({ model: env.MEGASEEK_MODEL || 'deepseek-v4.1-flash', messages: [{ role: 'user', content: String(prompt).slice(0, 8000) }], max_tokens: 800 })
+      });
+      const data = await r.json().catch(() => ({}));
+      const text = data?.choices?.[0]?.message?.content;
+      if (r.ok && text) return json(200, { provider: 'megaseek', text });
     }
     if (env.GROQ_API_KEY) {
       const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {

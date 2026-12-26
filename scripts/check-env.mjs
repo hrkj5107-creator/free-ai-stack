@@ -8,11 +8,12 @@ if (fs.existsSync('.env')) {
 }
 const rows = [
   ['GEMINI_API_KEY', 'Google AI Studio free key'],
+  ['MEGASEEK_API_KEY', 'MegaSeek free key (100M tokens/day, resets 00:00 UTC)'],
   ['GROQ_API_KEY', 'Groq free key (fallback)'],
   ['SUPABASE_URL', 'Supabase free project URL'],
   ['SUPABASE_ANON_KEY', 'Supabase anon key (never service_role in frontend)']
 ];
 for (const [k, label] of rows) console.log(`${env[k] ? 'OK  ' : 'MISS'} ${k} — ${label}`);
-console.log(env.GEMINI_API_KEY || env.GROQ_API_KEY
+console.log(env.GEMINI_API_KEY || env.MEGASEEK_API_KEY || env.GROQ_API_KEY
   ? '\nReady: npm start, then POST /chat {"prompt":"你好"}'
   : '\nNext: create ONE free key (Gemini first), put it in .env, rerun npm run check.');
