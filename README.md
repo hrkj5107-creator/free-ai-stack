@@ -41,7 +41,7 @@ curl localhost:8787/health
 curl -X POST localhost:8787/chat -H 'content-type: application/json' -d '{"prompt":"用一句话介绍胡志明市"}'
 ```
 
-`src/server.js` 是零依赖 Node 网关：先 Gemini，超额/失败自动切蚂蚁数科 DTMaaS（Token Plan 积分、会过期先用）、再切 MegaSeek（每天 1 亿 token、北京时间早 8 点重置、10 请求/分钟、速度慢，第三方服务勿发敏感数据），再切 Groq；带本地限流和长度上限，保护免费额度。
+`src/server.js` 是零依赖 Node 网关：先 Gemini，超额/失败自动切 MegaSeek（每天 1 亿 token、北京时间早 8 点重置、10 请求/分钟、速度慢，第三方服务勿发敏感数据），再切 Groq；带本地限流和长度上限，保护免费额度。
 `src/worker.js` 是同一网关的 Cloudflare Workers 版，部署后得到公网 `*.workers.dev` 地址。
 
 ## gemini-api CLI
