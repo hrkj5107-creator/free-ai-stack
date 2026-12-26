@@ -106,6 +106,10 @@ const callOpenRouter = openAICompatible('OpenRouter', 'https://openrouter.ai/api
 // NVIDIA NIM free tier: rate-limited (about 40 RPM).
 const callNvidia = openAICompatible('NVIDIA', 'https://integrate.api.nvidia.com/v1', 'NVIDIA_API_KEY', 'NVIDIA_MODEL', 'meta/llama-3.3-70b-instruct');
 
+// Tencent TokenHub: new accounts claim 1M free tokens per model (90 days);
+// do NOT enable postpaid billing, quota exhaustion should stop, not charge.
+const callTokenHub = openAICompatible('TokenHub', 'https://tokenhub.tencentmaas.com/v1', 'TOKENHUB_API_KEY', 'TOKENHUB_MODEL', 'deepseek-v4-flash');
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   if (req.method === 'GET' && url.pathname === '/health') {
@@ -119,6 +123,7 @@ const server = http.createServer(async (req, res) => {
         siliconflow: Boolean(process.env.SILICONFLOW_API_KEY),
         openrouter: Boolean(process.env.OPENROUTER_API_KEY),
         nvidia: Boolean(process.env.NVIDIA_API_KEY),
+        tokenhub: Boolean(process.env.TOKENHUB_API_KEY),
         supabase: Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY)
       }
     });
@@ -136,7 +141,7 @@ const server = http.createServer(async (req, res) => {
   if (!prompt) return send(res, 400, { error: 'prompt required' });
 
   const errors = [];
-  for (const [name, fn] of [['gemini', callGemini], ['zhipu', callZhipu], ['siliconflow', callSiliconFlow], ['megaseek', callMegaSeek], ['openrouter', callOpenRouter], ['nvidia', callNvidia], ['groq', callGroq]]) {
+  for (const [name, fn] of [['gemini', callGemini], ['zhipu', callZhipu], ['siliconflow', callSiliconFlow], ['megaseek', callMegaSeek], ['openrouter', callOpenRouter], ['nvidia', callNvidia], ['tokenhub', callTokenHub], ['groq', callGroq]]) {
     try {
       const text = await fn(prompt);
       if (text) return send(res, 200, { provider: name, text });

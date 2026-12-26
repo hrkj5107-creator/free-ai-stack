@@ -11,7 +11,7 @@ export default {
       status, headers: { 'content-type': 'application/json; charset=utf-8' }
     });
     if (req.method === 'GET' && url.pathname === '/health') {
-      return json(200, { ok: true, providers: { gemini: Boolean(env.GEMINI_API_KEY), megaseek: Boolean(env.MEGASEEK_API_KEY), groq: Boolean(env.GROQ_API_KEY), zhipu: Boolean(env.ZHIPU_API_KEY), siliconflow: Boolean(env.SILICONFLOW_API_KEY), openrouter: Boolean(env.OPENROUTER_API_KEY), nvidia: Boolean(env.NVIDIA_API_KEY) } });
+      return json(200, { ok: true, providers: { gemini: Boolean(env.GEMINI_API_KEY), megaseek: Boolean(env.MEGASEEK_API_KEY), groq: Boolean(env.GROQ_API_KEY), zhipu: Boolean(env.ZHIPU_API_KEY), siliconflow: Boolean(env.SILICONFLOW_API_KEY), openrouter: Boolean(env.OPENROUTER_API_KEY), nvidia: Boolean(env.NVIDIA_API_KEY), tokenhub: Boolean(env.TOKENHUB_API_KEY) } });
     }
     if (req.method !== 'POST' || url.pathname !== '/chat') return json(404, { error: 'not found' });
     const { prompt } = await req.json().catch(() => ({}));
@@ -55,7 +55,8 @@ export default {
       ['zhipu', 'https://open.bigmodel.cn/api/paas/v4', env.ZHIPU_API_KEY, env.ZHIPU_MODEL || 'glm-4.7-flash'],
       ['siliconflow', 'https://api.siliconflow.cn/v1', env.SILICONFLOW_API_KEY, env.SILICONFLOW_MODEL || 'Qwen/Qwen3-8B'],
       ['openrouter', 'https://openrouter.ai/api/v1', env.OPENROUTER_API_KEY, env.OPENROUTER_MODEL || 'openrouter/free'],
-      ['nvidia', 'https://integrate.api.nvidia.com/v1', env.NVIDIA_API_KEY, env.NVIDIA_MODEL || 'meta/llama-3.3-70b-instruct']
+      ['nvidia', 'https://integrate.api.nvidia.com/v1', env.NVIDIA_API_KEY, env.NVIDIA_MODEL || 'meta/llama-3.3-70b-instruct'],
+      ['tokenhub', 'https://tokenhub.tencentmaas.com/v1', env.TOKENHUB_API_KEY, env.TOKENHUB_MODEL || 'deepseek-v4-flash']
     ]) {
       if (!key) continue;
       const r = await fetch(`${base}/chat/completions`, {

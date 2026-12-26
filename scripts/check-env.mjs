@@ -14,6 +14,7 @@ const rows = [
   ['SILICONFLOW_API_KEY', 'SiliconFlow 0-CNY models'],
   ['OPENROUTER_API_KEY', 'OpenRouter :free models (50/day)'],
   ['NVIDIA_API_KEY', 'NVIDIA NIM free tier'],
+  ['TOKENHUB_API_KEY', 'Tencent TokenHub free tokens (claim by 2026-12-31)'],
   ['SUPABASE_URL', 'Supabase free project URL'],
   ['SUPABASE_ANON_KEY', 'Supabase anon key (never service_role in frontend)']
 ];
