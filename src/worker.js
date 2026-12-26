@@ -2,6 +2,7 @@
 //   npx wrangler secret put GEMINI_API_KEY
 //   npx wrangler secret put MEGASEEK_API_KEY
 //   npx wrangler secret put GROQ_API_KEY
+//   npx wrangler secret put ZHIPU_API_KEY / SILICONFLOW_API_KEY / OPENROUTER_API_KEY / NVIDIA_API_KEY
 // Keep CPU work tiny: free plan allows ~10ms CPU/request; waiting on fetch() does not count.
 export default {
   async fetch(req, env) {
@@ -10,7 +11,7 @@ export default {
       status, headers: { 'content-type': 'application/json; charset=utf-8' }
     });
     if (req.method === 'GET' && url.pathname === '/health') {
-      return json(200, { ok: true, providers: { gemini: Boolean(env.GEMINI_API_KEY), megaseek: Boolean(env.MEGASEEK_API_KEY), groq: Boolean(env.GROQ_API_KEY) } });
+      return json(200, { ok: true, providers: { gemini: Boolean(env.GEMINI_API_KEY), megaseek: Boolean(env.MEGASEEK_API_KEY), groq: Boolean(env.GROQ_API_KEY), zhipu: Boolean(env.ZHIPU_API_KEY), siliconflow: Boolean(env.SILICONFLOW_API_KEY), openrouter: Boolean(env.OPENROUTER_API_KEY), nvidia: Boolean(env.NVIDIA_API_KEY) } });
     }
     if (req.method !== 'POST' || url.pathname !== '/chat') return json(404, { error: 'not found' });
     const { prompt } = await req.json().catch(() => ({}));
@@ -48,6 +49,23 @@ export default {
       const data = await r.json().catch(() => ({}));
       const text = data?.choices?.[0]?.message?.content;
       if (r.ok && text) return json(200, { provider: 'groq', text });
+    }
+    // Extra free OpenAI-compatible providers (keys optional, skipped if absent).
+    for (const [name, base, key, model] of [
+      ['zhipu', 'https://open.bigmodel.cn/api/paas/v4', env.ZHIPU_API_KEY, env.ZHIPU_MODEL || 'glm-4.7-flash'],
+      ['siliconflow', 'https://api.siliconflow.cn/v1', env.SILICONFLOW_API_KEY, env.SILICONFLOW_MODEL || 'Qwen/Qwen3-8B'],
+      ['openrouter', 'https://openrouter.ai/api/v1', env.OPENROUTER_API_KEY, env.OPENROUTER_MODEL || 'openrouter/free'],
+      ['nvidia', 'https://integrate.api.nvidia.com/v1', env.NVIDIA_API_KEY, env.NVIDIA_MODEL || 'meta/llama-3.3-70b-instruct']
+    ]) {
+      if (!key) continue;
+      const r = await fetch(`${base}/chat/completions`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
+        body: JSON.stringify({ model, messages: [{ role: 'user', content: String(prompt).slice(0, 8000) }], max_tokens: 800 })
+      });
+      const data = await r.json().catch(() => ({}));
+      const text = data?.choices?.[0]?.message?.content;
+      if (r.ok && text) return json(200, { provider: name, text });
     }
     if (env.AI) {
       try {

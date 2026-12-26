@@ -76,6 +76,36 @@ async function callGroq(prompt) {
   return data?.choices?.[0]?.message?.content || '';
 }
 
+
+// Generic OpenAI-compatible provider (free tiers, no card). Each needs its
+// own key in env; missing key = skipped in the fallback chain.
+function openAICompatible(name, baseUrl, keyEnv, modelEnv, defaultModel) {
+  return async (prompt) => {
+    const key = process.env[keyEnv];
+    if (!key) throw new Error(`${keyEnv} not set`);
+    const r = await fetch(`${baseUrl}/chat/completions`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        model: process.env[modelEnv] || defaultModel,
+        messages: [{ role: 'user', content: prompt }],
+        max_tokens: 800
+      })
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(`${name} ${r.status}: ${data?.error?.message || 'request failed'}`);
+    return data?.choices?.[0]?.message?.content || '';
+  };
+}
+// Zhipu GLM Flash models: permanently free; new users also get signup tokens.
+const callZhipu = openAICompatible('Zhipu', 'https://open.bigmodel.cn/api/paas/v4', 'ZHIPU_API_KEY', 'ZHIPU_MODEL', 'glm-4.7-flash');
+// SiliconFlow: a set of 0-CNY models (rate-limited, real-name for full use).
+const callSiliconFlow = openAICompatible('SiliconFlow', 'https://api.siliconflow.cn/v1', 'SILICONFLOW_API_KEY', 'SILICONFLOW_MODEL', 'Qwen/Qwen3-8B');
+// OpenRouter :free models: 20 RPM, 50 req/day without purchases.
+const callOpenRouter = openAICompatible('OpenRouter', 'https://openrouter.ai/api/v1', 'OPENROUTER_API_KEY', 'OPENROUTER_MODEL', 'openrouter/free');
+// NVIDIA NIM free tier: rate-limited (about 40 RPM).
+const callNvidia = openAICompatible('NVIDIA', 'https://integrate.api.nvidia.com/v1', 'NVIDIA_API_KEY', 'NVIDIA_MODEL', 'meta/llama-3.3-70b-instruct');
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   if (req.method === 'GET' && url.pathname === '/health') {
@@ -85,6 +115,10 @@ const server = http.createServer(async (req, res) => {
         gemini: Boolean(process.env.GEMINI_API_KEY),
         megaseek: Boolean(process.env.MEGASEEK_API_KEY),
         groq: Boolean(process.env.GROQ_API_KEY),
+        zhipu: Boolean(process.env.ZHIPU_API_KEY),
+        siliconflow: Boolean(process.env.SILICONFLOW_API_KEY),
+        openrouter: Boolean(process.env.OPENROUTER_API_KEY),
+        nvidia: Boolean(process.env.NVIDIA_API_KEY),
         supabase: Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY)
       }
     });
@@ -102,7 +136,7 @@ const server = http.createServer(async (req, res) => {
   if (!prompt) return send(res, 400, { error: 'prompt required' });
 
   const errors = [];
-  for (const [name, fn] of [['gemini', callGemini], ['megaseek', callMegaSeek], ['groq', callGroq]]) {
+  for (const [name, fn] of [['gemini', callGemini], ['zhipu', callZhipu], ['siliconflow', callSiliconFlow], ['megaseek', callMegaSeek], ['openrouter', callOpenRouter], ['nvidia', callNvidia], ['groq', callGroq]]) {
     try {
       const text = await fn(prompt);
       if (text) return send(res, 200, { provider: name, text });

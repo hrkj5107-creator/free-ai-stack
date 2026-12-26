@@ -10,6 +10,10 @@ const rows = [
   ['GEMINI_API_KEY', 'Google AI Studio free key'],
   ['MEGASEEK_API_KEY', 'MegaSeek free key (100M tokens/day, resets 00:00 UTC)'],
   ['GROQ_API_KEY', 'Groq free key (fallback)'],
+  ['ZHIPU_API_KEY', 'Zhipu GLM Flash free models'],
+  ['SILICONFLOW_API_KEY', 'SiliconFlow 0-CNY models'],
+  ['OPENROUTER_API_KEY', 'OpenRouter :free models (50/day)'],
+  ['NVIDIA_API_KEY', 'NVIDIA NIM free tier'],
   ['SUPABASE_URL', 'Supabase free project URL'],
   ['SUPABASE_ANON_KEY', 'Supabase anon key (never service_role in frontend)']
 ];
